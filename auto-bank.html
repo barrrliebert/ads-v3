@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADS V3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    screens: {
+                        'xl': '1300px'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- AOS CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* Custom Scrollbar Styling */
+        .scrollbar-thin::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(31, 41, 55, 0.4);
+            border-radius: 4px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(75, 85, 99, 0.6);
+            border-radius: 4px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+
+        /* For Firefox */
+        .scrollbar-thin {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(75, 85, 99, 0.6) rgba(31, 41, 55, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+    <!-- Main Wrapper -->
+    <div class="flex min-h-screen relative overflow-hidden">
+        <!-- Overlay for mobile sidebar -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-30 hidden xl:hidden"></div>
+
+        <!-- Sidebar -->
+<div id="sidebar"
+            class="fixed xl:static -translate-x-full xl:translate-x-0 transition-transform duration-300 ease-in-out w-[280px] bg-gray-800 text-white min-h-screen z-[999]">
+            <!-- Sidebar Logo Section -->
+            <div class="p-3">
+                <div class="flex items-center gap-4 bg-black/40 p-2 rounded-xl">
+                    <!-- Logo Container -->
+                    <div class="bg-gray-700 rounded-xl w-[40px] h-[40px] flex items-center justify-center">
+                        <img src="/img/foxy-1.png" alt="Foxy Logo" class="w-full h-full object-contain">
+                    </div>
+
+                    <!-- Text and Close Icon -->
+                    <a href="/home.html" class="flex items-center justify-between flex-1">
+                        <h2 class="text-xl font-semibold text-white">A.D.S Menu</h2>
+                        <img src="/img/Close.png" alt="Close" class="w-5 h-5 cursor-pointer">
+                    </a>
+                </div>
+            </div>
+            <!-- Menu Container -->
+            <div class="p-3 space-y-3">
+                <!-- MONITORING Menu -->
+                <div class="bg-black/40 rounded-xl border border-gray-700/50 p-3">
+                    <!-- Dropdown Header -->
+                    <div class="flex items-center justify-between cursor-pointer"
+                        onclick="toggleDropdown('monitoring-menu')">
+                        <div class="flex-1 text-center">
+                            <h4 class="text-sm font-bold text-white">MONITORING</h4>
+                        </div>
+                        <svg class="w-4 h-4 text-white transform transition-transform" id="monitoring-arrow"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+
+                    <!-- Dropdown Content -->
+                    <div class="hidden mt-3 flex flex-col gap-2" id="monitoring-menu">
+                        <a href="/deposit.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="25" height="25" fill="url(#pattern0_6_142)" />
+                                <defs>
+                                    <pattern id="pattern0_6_142" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_142" transform="scale(0.0111111)" />
+                                    </pattern>
+                                    <image id="image0_6_142" width="90" height="90"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABaCAYAAAA4qEECAAAACXBIWXMAAAsTAAALEwEAmpwYAAACbElEQVR4nO3bMW7UUBSF4SdAJBLQw4QasRRYBxIVSTrMOshKaLIEIBVkCxEbQJMm1Y9m5IKMsHMfjO/zweerT5Trk6cX6couxczMzMzMzMzMbgEOgVPgArhmfq6Br8AJcCD55wOeA5fo+L6ZuQieZKWSfy9b52T314Wq46Kiv5NVfSkqgDW61kXFXz7gFXAGvAJeAo9aP8fsVRb8A3gLPGg9t5yKkj8BT1rPKytY8kfgXutZpQVKPgfut55TXuBO9nWRUPSbkZ879G5kP0VfDV0ZeDey1xN9NnKSL9HTdjcyMtjrgfwputrtRkaGejGQv0BXu93IyFCPB/JrdLXbjQxNVJtXkdtuoLjavIrcdgPF1eZV5LYbKK42ryK33UBxtXkVue0GiqvNq8htN1BcbX7HDfAeWCXMvwK6/nfeaep5xgatGoiYLvcptnN1Syz6We5TbOd6usSiV7lPsZ3raIlFd7lPsZ3rwxKLvunvTP8znLjo2Sqt1A6EuNx2A8XV5lXkthsorjavIrfdQHG1eRW57QaKq82ryG03UFxtfod3HUlFdyWZdx1JvOtI4l1HEu86Jrb0xf9s5bYbKK42ryK33UBxtXkVue0GiqvNq8htN1BcbV5FbruB4mrzKnLbDbyGO5KP8K4j+mL5PxbdlWQKu46T/+R1g9Xciz7oP6Rx0VPrP2e7VfZINsLvddxxso83H9SMfetBjN/r2MPpl1ZUIK6oQFxRgbiiAnFFBeKKCrQ/Uf5ZVOCP7tvuRkS8KyoY2I0I+AY8LEr4w25EoOSjooid3Qjzs5np8+a6kDvJZmZmZmZmZmZmer8AO8/pOLkIvxMAAAAASUVORK5CYII=" />
+                                </defs>
+                            </svg>
+                            <span href="/deposit.html" class="text-white text-xs">DEPOSIT</span>
+                        </a>
+                        <div
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="25" height="25" fill="url(#pattern0_6_142)" />
+                                <defs>
+                                    <pattern id="pattern0_6_142" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_142" transform="scale(0.0111111)" />
+                                    </pattern>
+                                    <image id="image0_6_142" width="90" height="90"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABaCAYAAAA4qEECAAAACXBIWXMAAAsTAAALEwEAmpwYAAACbElEQVR4nO3bMW7UUBSF4SdAJBLQw4QasRRYBxIVSTrMOshKaLIEIBVkCxEbQJMm1Y9m5IKMsHMfjO/zweerT5Trk6cX6couxczMzMzMzMzMbgEOgVPgArhmfq6Br8AJcCD55wOeA5fo+L6ZuQieZKWSfy9b52T314Wq46Kiv5NVfSkqgDW61kXFXz7gFXAGvAJeAo9aP8fsVRb8A3gLPGg9t5yKkj8BT1rPKytY8kfgXutZpQVKPgfut55TXuBO9nWRUPSbkZ879G5kP0VfDV0ZeDey1xN9NnKSL9HTdjcyMtjrgfwputrtRkaGejGQv0BXu93IyFCPB/JrdLXbjQxNVJtXkdtuoLjavIrcdgPF1eZV5LYbKK42ryK33UBxtXkVue0GiqvNq8htN1BcbX7HDfAeWCXMvwK6/nfeaep5xgatGoiYLvcptnN1Syz6We5TbOd6usSiV7lPsZ3raIlFd7lPsZ3rwxKLvunvTP8znLjo2Sqt1A6EuNx2A8XV5lXkthsorjavIrfdQHG1eRW57QaKq82ryG03UFxtfod3HUlFdyWZdx1JvOtI4l1HEu86Jrb0xf9s5bYbKK42ryK33UBxtXkVue0GiqvNq8htN1BcbV5FbruB4mrzKnLbDbyGO5KP8K4j+mL5PxbdlWQKu46T/+R1g9Xciz7oP6Rx0VPrP2e7VfZINsLvddxxso83H9SMfetBjN/r2MPpl1ZUIK6oQFxRgbiiAnFFBeKKCrQ/Uf5ZVOCP7tvuRkS8KyoY2I0I+AY8LEr4w25EoOSjooid3Qjzs5np8+a6kDvJZmZmZmZmZmZmer8AO8/pOLkIvxMAAAAASUVORK5CYII=" />
+                                </defs>
+                            </svg>
+                            <span class="text-white text-xs">WITHDRAW</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PENDINGS Menu -->
+                <div class="bg-black/40 rounded-xl border border-gray-700/50 p-3">
+                    <div class="flex items-center justify-between cursor-pointer"
+                        onclick="toggleDropdown('pendings-menu')">
+                        <div class="flex-1 text-center">
+                            <h4 class="text-sm font-bold text-white">PENDING</h4>
+                        </div>
+                        <svg class="w-4 h-4 text-white transform transition-transform" id="pendings-arrow"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+
+                    <div class="hidden mt-3 flex flex-col gap-2" id="pendings-menu">
+                        <a href="entry-pending.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="25" height="25" fill="url(#pattern0_6_168)" />
+                                <defs>
+                                    <pattern id="pattern0_6_168" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_168" transform="scale(0.0104167)" />
+                                    </pattern>
+                                    <image id="image0_6_168" width="96" height="96"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAACXBIWXMAAAsTAAALEwEAmpwYAAACf0lEQVR4nO3dS67TQBSE4RqxGdgO3CFvprzHN0NGgEDsBlYBbASY8fgZYAmubkjasdtdp/t8G3CVy3ISKVJLKaWUUkoppbQQcA14DXwCvtHebohRgSvAO+AnfnYa4OZ/wNtOvZqe/Ah26vSd/4M4durJ9IHr5PtQIwCf8XI21AjAV4zoT6brhSO8UHSY0d9cN4YYATO6mK3/ETCjy/nOCr+lxRwBM9qf8WbhL/R4I2BG/895q8sRMKPDWW93NwJmdDzvna5GwIzKMt/tZgTMqDz3PeBX+BEwo3nZ74cfATOan/9B6BEwo9M6PAw7AmZ0eo9HhZfwGgEzWtYl3giY0fI+j0ONgBmt0+lJmBEwo/V6Pd3yekuCWtG63Z5teb1TQ1rR+v2eb3m9UwJaUZ2O51teb264oak1BqfWGJxaY3BqjcGpNQan1hicWmNwao3BqTUGp9YYnFpjcGotegGC5w9fgOD5wxcgeP7wBQieP3wBgucPX4Dg+cMXIHj+8AUInr/7H2JyR+fkjs7JHZ2TOzqn4/3b/kGXzqmsf7sR6JzK+7cZgc5pXv/tR6hd0N2eStuOkAPstd0ILKTgDlTbZoQc4KD6I7CQgiuoWHeEHKBIvRFYSMHNqFpnhBxglvVHwJz88q87AubkmX+9ETAn3/zrjIA5eedfPgLm5J3/PAeIfPMNnqCjTPOvc/NzgMY3fxrgC8ZUWdObb3qEyQWrF77cv1SdI1OAVxhTZc2e/H8CXHU+xkqVWRwWBLzFlOp3b39S03SU4XsMqX53j2OyphHeuL2OVL+31xll02fCS+Cjwxljqt+3zwPiotjs207aL29+Y/nkN5bv/JRSSjrRb6iDpmC06pfpAAAAAElFTkSuQmCC" />
+                                </defs>
+                            </svg>
+                            <span href="entry-pending.html" class="text-white text-xs">ENTRY PENDING</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- BANKING Menu -->
+                <div class="bg-black/40 rounded-xl border border-gray-700/50 p-3">
+                    <div class="flex items-center justify-between cursor-pointer"
+                        onclick="toggleDropdown('banking-menu')">
+                        <div class="flex-1 text-center">
+                            <h4 class="text-sm font-bold text-white">BANKING</h4>
+                        </div>
+                        <svg class="w-4 h-4 text-white transform transition-transform" id="banking-arrow"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+
+                    <div class="hidden mt-3 flex flex-col gap-2" id="banking-menu">
+                        <a href="bank-entry.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="25" height="25" fill="url(#pattern0_6_192)" />
+                                <defs>
+                                    <pattern id="pattern0_6_192" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_192" transform="scale(0.0104167)" />
+                                    </pattern>
+                                    <image id="image0_6_192" width="96" height="96"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAACXBIWXMAAAsTAAALEwEAmpwYAAAD9UlEQVR4nO3cT4hVZRzG8cPYJP1ZtIlQwRBqYYomtolWQUThQlctglaKTEEiiIQQhIJCMupkSRt1IYooGJQokVYEMRC5EC1QbOHKoDbpjFZUfuO1V+54u+e8f87v3DN4ng/M7r7vfd/fc+ecc99z7lsUIiIiIiIiIiIiIiLSecBSYAL4AZhGQqZ9rVzNlmZ/gIAHgX3AP8G3lDJ/Ax+6WuYU/8vSbiXV2aQQ/CdfbO1NOea7fx2x5Wq6JCaAD4zfWHp2xwTw44wGYutiTABTxm8qPTdiAuiqy311WNjEmyiAcgqgZQqgZQqgBbeBM8AGYHnfOWAuMAactlyO0TmgxxV+ccKX068xoAC486nfHFP4vhDmADsUQH1jqcW3XCno+n/AJ3WK7+szAnyXO4AuB3ATeKJuAL5GL/hDWbIuB3AwMO9H/TH+U39VNBJ4/ec5g+hyAKsD83aXmzONB17/xqwIoBgy8i2o6HNFyfr9kxVt5ucMwnyCxZCR549An2+XtNsYaHfNvF7mHRojz6+BPreVtDsUaPeteb3MOzRGnuuBPreUtPsi0O6keb3MOzRGHnfJOKeiz1dL2v0ErK/4+968XuYdGiPfooo+H3CroQyB+QStCxxSY+6vB/pdCfxGw8wnWAwZ+Y5E9P2sf6ywMU1OcLb7E5gXMf+5/huxe725LgfgHA0WoFeHp4HjuWs+ZboegPNWbAi+Hi8CVzCiALhze3FDYggPATstbk0qgJ4T7tmfxCDWALeoQQH8/x7Bu8DDCSGsrvPwsgIY7BfgHXeoiQzhfTIpgGpX3WEm8pyQvBLaSABFw2jHRxF3xLbmdGw+YctiD0J7dgbGtSynU/MJFw2jPe5E+0zg6YjrqZ2aT9i64HXHU/IE3MqKv/MVbbcGxlbVdiDzCRcNo76Tgf5PVbQ9Hmj7VepgzCdcNIz6JgP9H6hoe8r60RTzCRcNo77Q/eB1FW33B9pOpg7GfMJFw7BRuuTgnpbz34hzbuL8nDqQYU14tlkbmPOmAW3OAaMVbRbkDKSrAXwTMe/XgM/8tgLbgccCr38zZyBdDeA28HxhxH8HuJAzkK4GgH+EZNQogEGHrChdDgB/yVm5xhNRn+eA38nU9QCcw8n79/Rq85L7tTs1KID/XAJeTij848DHFrvIKIB7uY1J3gNeAR7pK/pT/kvaMfd0NUYUQLlVfQG4S1JzCqCcAmiZAmjZrAmg1mWW5P9Q5G4A2rKs5S3L9jQ4gK4bjwlgibatHP5N/v4Q3Ha7Ymsiqvgzti526+Ji40zySqwPYa8OR7X85XdRz18G9+eE3e4Mrj1Fo0z5Wu2KPuaLiIiIiIiIiIiIiEhxP/sXGVzr2uStdYcAAAAASUVORK5CYII=" />
+                                </defs>
+                            </svg>
+                            <span href="bank-entry.html" class="text-white text-xs">BANK ENTRY</span>
+                        </a>
+                        <a href="manual-entry.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="25" height="25" fill="url(#pattern0_47_1440)" />
+                                <defs>
+                                    <pattern id="pattern0_47_1440" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_47_1440" transform="scale(0.0104167)" />
+                                    </pattern>
+                                    <image id="image0_47_1440" width="96" height="96"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAACXBIWXMAAAsTAAALEwEAmpwYAAADZElEQVR4nO2cu2oVQRyHx0axjgEj8QIi6bU4VnkBsdLS2sRWEH2NFLaCdkrQRhB8As0LKJZqIxJJ4t2on6zZA4fDucx1d3b290G6szPz/307u2d35sQYIYQQQgghhBBCCCGEEEIIIYQQvQY4CWwCe4h5VBk9BlZihr89t1sxTpXZcgwB1Zkv/HgUQ4AuO/7sxhAgApCAlpGAlpGAnglYM4UDrOcq4CVw2BQOcATYyk1AFf6S6QnAkq2EGJ3NY60PZ/44Vc117e0KCO7AAeAscBt4DrwBvgJfgLfAU+AWcMI0SC8EAKerx3rgz7zxAL+A+8DxhsZWtgDgGvAZd3aAyw2Mr1wBHFxS/uJPNWOuJx5jmQI4OPNDwh/yG7iUcJzlCQBOeV52pvERWEw01rT5JO9gAvUNNzZ3TQKS55O8gzGAM/VlIzbfgGMmMsnzidHB2JryzDVT4E7k0DeA1RThN0KogBlrytuT1kzrh6wYvKj6Nl0ngoBNlzVT4H2k8I+aEoggYM9lzRTYj3DZ6f6Z35CAnQmf/xkoYMOURAQBT2Ycvjnh868CBayakoggYAX4NOUmfM5RmA0LpiRCBYx8E6oernbrv4fTdo0BNwMFHDIlEUOAY38LwA/f9EPraRqbQMIa8AB4kKogMsMmjLAGPAAWgQ8pCiIzbMIIa8AT4IrP6+jQeprGJoiwBsLXBPZjFkRm2IQQ1kAgwFWX3yeE1tM0NgGENRDvnnDPZjaE1tM0NsWHNRBfxA3gGfAO+F5vS3ldv/SbuzWSzLApeh7rXd6YRWhAiduzPWO2uro1kUIEDCV0biZQkIBObk+nMAGtY+LXN3BoaxB7fBLA/y2OFy1yujDltbsEzMJyYs2UYBu+ZsAE6nBtJQymXHas2zCl/1DbuNc38JUQcqzLAKtNVJ3BeOATZCPhj6zpduafdRhPPAJNH/7I4JZH1nSzxoTV6SKhmfD7BnA+0oxX+C1KUPgtSlD4LUpQ+DFxecJ1eW0h0oQvCRmELwkZhC8JGYQvCUW9iigd3M784cs4l6+o+nYUM/yRYyUhlOwXZEqHgPB9ZkKz1XUAAsN3ldBMVWUJGLS6LaV0iByYBDgiAS0jAS0jAfnddBvF9A0yw/QNMsP0DTLD9A0yw/QNMsP0DTLD9A0y4x/hLO5j7W0ldwAAAABJRU5ErkJggg==" />
+                                </defs>
+                            </svg>
+
+                            <span href="manual-entry.html" class="text-white text-xs">MANUAL ENTRY</sp>
+                        </a>
+                        <a href="deposit-manual-ticket.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                                <rect width="25" height="25" fill="url(#pattern0_162_1618)" />
+                                <defs>
+                                    <pattern id="pattern0_162_1618" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_162_1618" transform="scale(0.0111111)" />
+                                    </pattern>
+                                    <image id="image0_162_1618" width="90" height="90"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABaCAYAAAA4qEECAAAACXBIWXMAAAsTAAALEwEAmpwYAAACbElEQVR4nO3bMW7UUBSF4SdAJBLQw4QasRRYBxIVSTrMOshKaLIEIBVkCxEbQJMm1Y9m5IKMsHMfjO/zweerT5Trk6cX6couxczMzMzMzMzMbgEOgVPgArhmfq6Br8AJcCD55wOeA5fo+L6ZuQieZKWSfy9b52T314Wq46Kiv5NVfSkqgDW61kXFXz7gFXAGvAJeAo9aP8fsVRb8A3gLPGg9t5yKkj8BT1rPKytY8kfgXutZpQVKPgfut55TXuBO9nWRUPSbkZ879G5kP0VfDV0ZeDey1xN9NnKSL9HTdjcyMtjrgfwputrtRkaGejGQv0BXu93IyFCPB/JrdLXbjQxNVJtXkdtuoLjavIrcdgPF1eZV5LYbKK42ryK33UBxtXkVue0GiqvNq8htN1BcbX7HDfAeWCXMvwK6/nfeaep5xgatGoiYLvcptnN1Syz6We5TbOd6usSiV7lPsZ3raIlFd7lPsZ3rwxKLvunvTP8znLjo2Sqt1A6EuNx2A8XV5lXkthsorjavIrfdQHG1eRW57QaKq82ryG03UFxtfod3HUlFdyWZdx1JvOtI4l1HEu86Jrb0xf9s5bYbKK42ryK33UBxtXkVue0GiqvNq8htN1BcbV5FbruB4mrzKnLbDbyGO5KP8K4j+mL5PxbdlWQKu46T/+R1g9Xciz7oP6Rx0VPrP2e7VfZINsLvddxxso83H9SMfetBjN/r2MPpl1ZUIK6oQFxRgbiiAnFFBeKKCrQ/Uf5ZVOCP7tvuRkS8KyoY2I0I+AY8LEr4w25EoOSjooid3Qjzs5np8+a6kDvJZmZmZmZmZmZmer8AO8/pOLkIvxMAAAAASUVORK5CYII=" />
+                                </defs>
+                            </svg>
+
+                            <span href="deposit-manual-ticket.html" class="text-white text-xs">DEPOSIT MANUAL
+                                TICKET</span>
+                        </a>
+                        <div
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="25" height="25" fill="url(#pattern0_6_196)" />
+                                <defs>
+                                    <pattern id="pattern0_6_196" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_196" transform="scale(0.0104167)" />
+                                    </pattern>
+                                    <image id="image0_6_196" width="96" height="96"
+                                        xlink:href="data:image/png;base64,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" />
+                                </defs>
+                            </svg>
+
+                            <span class="text-white text-xs">MULTI-TICKETING</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MUTASI Menu -->
+                <div class="bg-black/40 rounded-xl border border-gray-700/50 p-3">
+                    <div class="flex items-center justify-between cursor-pointer"
+                        onclick="toggleDropdown('mutasi-menu')">
+                        <div class="flex-1 text-center">
+                            <h4 class="text-sm font-bold text-white">MUTASI</h4>
+                        </div>
+                        <svg class="w-4 h-4 text-white transform transition-transform" id="mutasi-arrow"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+
+                    <div class="hidden mt-3 flex flex-col gap-2" id="mutasi-menu">
+                        <div
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                                <rect width="25" height="25" fill="url(#pattern0_81_570)" />
+                                <defs>
+                                    <pattern id="pattern0_81_570" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_81_570" transform="scale(0.0104167)" />
+                                    </pattern>
+                                    <image id="image0_81_570" width="96" height="96"
+                                        xlink:href="data:image/png;base64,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" />
+                                </defs>
+                            </svg>
+
+                            <span class="text-white text-xs">AGENT COINS</span>
+                        </div>
+                        <div
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 25 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="25" height="25" fill="url(#pattern0_6_197)" />
+                                <defs>
+                                    <pattern id="pattern0_6_197" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_197" transform="scale(0.0104167)" />
+                                    </pattern>
+                                    <image id="image0_6_197" width="96" height="96"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAACXBIWXMAAAsTAAALEwEAmpwYAAAD7klEQVR4nO2dX2hOYRzHx7AR5YYlpYQyW9JIbkUu3MyVCzcuSEuZC0mJiyVkmBnu/ImSrCi0xIzidomNC3HhSvlzYfMnsu2jp8569855n+d9X8/5PW/n/D61u/PrfL+/77tzOs+fc6qqFEVRFEVRFEVRFEVRFKVIgEagE3gFfCf9fI+8Gs+NwX4owAzgAjBKdhkBzplehGh+X2j3FcQj0RCiX76ST5fkNd/86yn5mJ40SARwdtKJlRwdEgG8nnBCJZ9BiQC+TTqpkmNYIgDFggYQGA0gMBpAYDSAwGgAgdEAAqMBBCbtAYwBvUArsAaYDdQA84G1wA7gXsgh8jQH0AvUF6lxeTRELE4aAxgD9pehcwpwTFpsMl3PNyZNy3/qPSEp1l+nCxuS5LYHvdOAp1KC/XTZbkiKH0CdJ83rpET70OsyI8Vlh445wHHgDrAHmOo4/qGEaO8NjzEiRbNDx/1Jx590HN8iIdp7w2OMSLHQoqGpwJzsIkvNEgnRiTV+ghEJfjk0mAexOPY66j4mLdx7w2NMSPDZoeFIgbqrjrqBpIV7b3iMCQmGHBoOFqh74KhLfDGZ94bHmJB6+q22aNhcoO4dsMvy9zxp4WkJwLDY8XD1hgokTQFsc+hYDXylwkhTANeL0LIqWipeMaQpgN/AgiL01ESjnub44KQpAMONEnQtA7qjG3gw0jgcvbtEfeuBtwQiuc7nDEozap58S9Q4E2gPMTWZXOdz5kJxyzbWU0DrFuCnpMjkOp8zFZIfwCFgVgl6myU3lKQ9gHE+AQfMpabSpiWzEsA4781lpsh7wgcEyFoA45wvYkasDQGyGoCh3aF7JQJkOYARYIVF91QzzJ20iDQE0BcNtBX6e2GpbXNot9V6IQ0BPHGcv8dS2+2ofZy0eO8NjzERdKsncMlS2+OoNetLE8V7w2NMhJ4P3mmpveiofZm0eO8NjzEhQb3l/HXRE3E5kzi6KqJIWh2N3BdT0w9Mt9QsRYCqpJEwATwrQsdW4G60D+AoMLfMtURe8drsAkak2OBRc7XUOy58abaZkaLfTDd60iyyLtTgQ6/LjCTXPOhtsty0veOny3ZD0lwBasvUuhH4IinWf8f/NRWCAWBTCRrnRSOk4m/2Svtg3CBw2Nygo52QZptqbfRsYLapbgdumtXVoQSmPYCKRwMIjAYQGA0gMBpAYDSAwGgAgdEAMhDAcGiTFcyQRAD66uLAry4+YxGQdU5JBNCgr68vfWGY7xDMZzuUfDpFmj/hEyZB3slWofTaFgQkGUJXxi9Hf6KvKck2P+ae0BGN1Wfh2wLfIq+nxa75iqIoiqIoiqIoiqIoSlUa+AsKQ+QP7LQ7DwAAAABJRU5ErkJggg==" />
+                                </defs>
+                            </svg>
+                            <span class="text-white text-xs">APK PASSWORD</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-black/40 rounded-xl border border-gray-700/50 p-3">
+                    <div class="flex items-center justify-between cursor-pointer"
+                        onclick="toggleDropdown('report-menu')">
+                        <div class="flex-1 text-center">
+                            <h4 class="text-sm font-bold text-white">REPORT</h4>
+                        </div>
+                        <svg class="w-4 h-4 text-white transform transition-transform" id="report-arrow"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+
+                    <div class="hidden mt-3 flex flex-col gap-2" id="report-menu">
+                        <a href="report-deposit.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 24 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M1.2 5.68182C0.86 5.68182 0.5752 5.57311 0.3456 5.35568C0.1152 5.1375 0 4.86742 0 4.54545V1.13636C0 0.814394 0.1152 0.544318 0.3456 0.326136C0.5752 0.108712 0.86 0 1.2 0H4.8C5.14 0 5.4252 0.108712 5.6556 0.326136C5.8852 0.544318 6 0.814394 6 1.13636C6 1.45833 5.8852 1.72803 5.6556 1.94545C5.4252 2.16364 5.14 2.27273 4.8 2.27273H2.4V4.54545C2.4 4.86742 2.2852 5.1375 2.0556 5.35568C1.8252 5.57311 1.54 5.68182 1.2 5.68182ZM22.8 5.68182C22.46 5.68182 22.1752 5.57311 21.9456 5.35568C21.7152 5.1375 21.6 4.86742 21.6 4.54545V2.27273H19.2C18.86 2.27273 18.5752 2.16364 18.3456 1.94545C18.1152 1.72803 18 1.45833 18 1.13636C18 0.814394 18.1152 0.544318 18.3456 0.326136C18.5752 0.108712 18.86 0 19.2 0H22.8C23.14 0 23.4248 0.108712 23.6544 0.326136C23.8848 0.544318 24 0.814394 24 1.13636V4.54545C24 4.86742 23.8848 5.1375 23.6544 5.35568C23.4248 5.57311 23.14 5.68182 22.8 5.68182ZM1.2 25C0.86 25 0.5752 24.8909 0.3456 24.6727C0.1152 24.4553 0 24.1856 0 23.8636V20.4545C0 20.1326 0.1152 19.8629 0.3456 19.6455C0.5752 19.4273 0.86 19.3182 1.2 19.3182C1.54 19.3182 1.8252 19.4273 2.0556 19.6455C2.2852 19.8629 2.4 20.1326 2.4 20.4545V22.7273H4.8C5.14 22.7273 5.4252 22.8364 5.6556 23.0545C5.8852 23.272 6 23.5417 6 23.8636C6 24.1856 5.8852 24.4553 5.6556 24.6727C5.4252 24.8909 5.14 25 4.8 25H1.2ZM19.2 25C18.86 25 18.5752 24.8909 18.3456 24.6727C18.1152 24.4553 18 24.1856 18 23.8636C18 23.5417 18.1152 23.272 18.3456 23.0545C18.5752 22.8364 18.86 22.7273 19.2 22.7273H21.6V20.4545C21.6 20.1326 21.7152 19.8629 21.9456 19.6455C22.1752 19.4273 22.46 19.3182 22.8 19.3182C23.14 19.3182 23.4248 19.4273 23.6544 19.6455C23.8848 19.8629 24 20.1326 24 20.4545V23.8636C24 24.1856 23.8848 24.4553 23.6544 24.6727C23.4248 24.8909 23.14 25 22.8 25H19.2ZM6 21.5909C5.34 21.5909 4.7752 21.3686 4.3056 20.9239C3.8352 20.4784 3.6 19.9432 3.6 19.3182V5.68182C3.6 5.05682 3.8352 4.52197 4.3056 4.07727C4.7752 3.63182 5.34 3.40909 6 3.40909H18C18.66 3.40909 19.2252 3.63182 19.6956 4.07727C20.1652 4.52197 20.4 5.05682 20.4 5.68182V19.3182C20.4 19.9432 20.1652 20.4784 19.6956 20.9239C19.2252 21.3686 18.66 21.5909 18 21.5909H6ZM9.6 10.2273H14.4C14.74 10.2273 15.0252 10.1182 15.2556 9.9C15.4852 9.68258 15.6 9.41288 15.6 9.09091C15.6 8.76894 15.4852 8.49886 15.2556 8.28068C15.0252 8.06326 14.74 7.95455 14.4 7.95455H9.6C9.26 7.95455 8.9752 8.06326 8.7456 8.28068C8.5152 8.49886 8.4 8.76894 8.4 9.09091C8.4 9.41288 8.5152 9.68258 8.7456 9.9C8.9752 10.1182 9.26 10.2273 9.6 10.2273ZM9.6 13.6364H14.4C14.74 13.6364 15.0252 13.5273 15.2556 13.3091C15.4852 13.0917 15.6 12.822 15.6 12.5C15.6 12.178 15.4852 11.908 15.2556 11.6898C15.0252 11.4723 14.74 11.3636 14.4 11.3636H9.6C9.26 11.3636 8.9752 11.4723 8.7456 11.6898C8.5152 11.908 8.4 12.178 8.4 12.5C8.4 12.822 8.5152 13.0917 8.7456 13.3091C8.9752 13.5273 9.26 13.6364 9.6 13.6364ZM9.6 17.0455H14.4C14.74 17.0455 15.0252 16.9364 15.2556 16.7182C15.4852 16.5008 15.6 16.2311 15.6 15.9091C15.6 15.5871 15.4852 15.317 15.2556 15.0989C15.0252 14.8814 14.74 14.7727 14.4 14.7727H9.6C9.26 14.7727 8.9752 14.8814 8.7456 15.0989C8.5152 15.317 8.4 15.5871 8.4 15.9091C8.4 16.2311 8.5152 16.5008 8.7456 16.7182C8.9752 16.9364 9.26 17.0455 9.6 17.0455Z"
+                                    fill="white" />
+                                <span class="text-white text-xs">REPORT DEPOSIT</span>
+                        </a>
+                        <a href="report-mutasi.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 24 25" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M1.2 5.68182C0.86 5.68182 0.5752 5.57311 0.3456 5.35568C0.1152 5.1375 0 4.86742 0 4.54545V1.13636C0 0.814394 0.1152 0.544318 0.3456 0.326136C0.5752 0.108712 0.86 0 1.2 0H4.8C5.14 0 5.4252 0.108712 5.6556 0.326136C5.8852 0.544318 6 0.814394 6 1.13636C6 1.45833 5.8852 1.72803 5.6556 1.94545C5.4252 2.16364 5.14 2.27273 4.8 2.27273H2.4V4.54545C2.4 4.86742 2.2852 5.1375 2.0556 5.35568C1.8252 5.57311 1.54 5.68182 1.2 5.68182ZM22.8 5.68182C22.46 5.68182 22.1752 5.57311 21.9456 5.35568C21.7152 5.1375 21.6 4.86742 21.6 4.54545V2.27273H19.2C18.86 2.27273 18.5752 2.16364 18.3456 1.94545C18.1152 1.72803 18 1.45833 18 1.13636C18 0.814394 18.1152 0.544318 18.3456 0.326136C18.5752 0.108712 18.86 0 19.2 0H22.8C23.14 0 23.4248 0.108712 23.6544 0.326136C23.8848 0.544318 24 0.814394 24 1.13636V4.54545C24 4.86742 23.8848 5.1375 23.6544 5.35568C23.4248 5.57311 23.14 5.68182 22.8 5.68182ZM1.2 25C0.86 25 0.5752 24.8909 0.3456 24.6727C0.1152 24.4553 0 24.1856 0 23.8636V20.4545C0 20.1326 0.1152 19.8629 0.3456 19.6455C0.5752 19.4273 0.86 19.3182 1.2 19.3182C1.54 19.3182 1.8252 19.4273 2.0556 19.6455C2.2852 19.8629 2.4 20.1326 2.4 20.4545V22.7273H4.8C5.14 22.7273 5.4252 22.8364 5.6556 23.0545C5.8852 23.272 6 23.5417 6 23.8636C6 24.1856 5.8852 24.4553 5.6556 24.6727C5.4252 24.8909 5.14 25 4.8 25H1.2ZM19.2 25C18.86 25 18.5752 24.8909 18.3456 24.6727C18.1152 24.4553 18 24.1856 18 23.8636C18 23.5417 18.1152 23.272 18.3456 23.0545C18.5752 22.8364 18.86 22.7273 19.2 22.7273H21.6V20.4545C21.6 20.1326 21.7152 19.8629 21.9456 19.6455C22.1752 19.4273 22.46 19.3182 22.8 19.3182C23.14 19.3182 23.4248 19.4273 23.6544 19.6455C23.8848 19.8629 24 20.1326 24 20.4545V23.8636C24 24.1856 23.8848 24.4553 23.6544 24.6727C23.4248 24.8909 23.14 25 22.8 25H19.2ZM6 21.5909C5.34 21.5909 4.7752 21.3686 4.3056 20.9239C3.8352 20.4784 3.6 19.9432 3.6 19.3182V5.68182C3.6 5.05682 3.8352 4.52197 4.3056 4.07727C4.7752 3.63182 5.34 3.40909 6 3.40909H18C18.66 3.40909 19.2252 3.63182 19.6956 4.07727C20.1652 4.52197 20.4 5.05682 20.4 5.68182V19.3182C20.4 19.9432 20.1652 20.4784 19.6956 20.9239C19.2252 21.3686 18.66 21.5909 18 21.5909H6ZM9.6 10.2273H14.4C14.74 10.2273 15.0252 10.1182 15.2556 9.9C15.4852 9.68258 15.6 9.41288 15.6 9.09091C15.6 8.76894 15.4852 8.49886 15.2556 8.28068C15.0252 8.06326 14.74 7.95455 14.4 7.95455H9.6C9.26 7.95455 8.9752 8.06326 8.7456 8.28068C8.5152 8.49886 8.4 8.76894 8.4 9.09091C8.4 9.41288 8.5152 9.68258 8.7456 9.9C8.9752 10.1182 9.26 10.2273 9.6 10.2273ZM9.6 13.6364H14.4C14.74 13.6364 15.0252 13.5273 15.2556 13.3091C15.4852 13.0917 15.6 12.822 15.6 12.5C15.6 12.178 15.4852 11.908 15.2556 11.6898C15.0252 11.4723 14.74 11.3636 14.4 11.3636H9.6C9.26 11.3636 8.9752 11.4723 8.7456 11.6898C8.5152 11.908 8.4 12.178 8.4 12.5C8.4 12.822 8.5152 13.0917 8.7456 13.3091C8.9752 13.5273 9.26 13.6364 9.6 13.6364ZM9.6 17.0455H14.4C14.74 17.0455 15.0252 16.9364 15.2556 16.7182C15.4852 16.5008 15.6 16.2311 15.6 15.9091C15.6 15.5871 15.4852 15.317 15.2556 15.0989C15.0252 14.8814 14.74 14.7727 14.4 14.7727H9.6C9.26 14.7727 8.9752 14.8814 8.7456 15.0989C8.5152 15.317 8.4 15.5871 8.4 15.9091C8.4 16.2311 8.5152 16.5008 8.7456 16.7182C8.9752 16.9364 9.26 17.0455 9.6 17.0455Z"
+                                    fill="white" />
+                                <span class="text-white text-xs">REPORT MUTASI</span>
+                        </a>
+                        <div
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 30 30" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                                <rect width="30" height="30" fill="url(#pattern0_6_202)" />
+                                <defs>
+                                    <pattern id="pattern0_6_202" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_202" transform="scale(0.0104167)" />
+                                    </pattern>
+                                    <image id="image0_6_202" width="96" height="96"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAACXBIWXMAAAsTAAALEwEAmpwYAAAD7klEQVR4nO2dX2hOYRzHx7AR5YYlpYQyW9JIbkUu3MyVCzcuSEuZC0mJiyVkmBnu/ImSrCi0xIzidomNC3HhSvlzYfMnsu2jp8569855n+d9X8/5PW/n/D61u/PrfL+/77tzOs+fc6qqFEVRFEVRFEVRFEVRFKVIgEagE3gFfCf9fI+8Gs+NwX4owAzgAjBKdhkBzplehGh+X2j3FcQj0RCiX76ST5fkNd/86yn5mJ40SARwdtKJlRwdEgG8nnBCJZ9BiQC+TTqpkmNYIgDFggYQGA0gMBpAYDSAwGgAgdEAAqMBBCbtAYwBvUArsAaYDdQA84G1wA7gXsgh8jQH0AvUF6lxeTRELE4aAxgD9pehcwpwTFpsMl3PNyZNy3/qPSEp1l+nCxuS5LYHvdOAp1KC/XTZbkiKH0CdJ83rpET70OsyI8Vlh445wHHgDrAHmOo4/qGEaO8NjzEiRbNDx/1Jx590HN8iIdp7w2OMSLHQoqGpwJzsIkvNEgnRiTV+ghEJfjk0mAexOPY66j4mLdx7w2NMSPDZoeFIgbqrjrqBpIV7b3iMCQmGHBoOFqh74KhLfDGZ94bHmJB6+q22aNhcoO4dsMvy9zxp4WkJwLDY8XD1hgokTQFsc+hYDXylwkhTANeL0LIqWipeMaQpgN/AgiL01ESjnub44KQpAMONEnQtA7qjG3gw0jgcvbtEfeuBtwQiuc7nDEozap58S9Q4E2gPMTWZXOdz5kJxyzbWU0DrFuCnpMjkOp8zFZIfwCFgVgl6myU3lKQ9gHE+AQfMpabSpiWzEsA4781lpsh7wgcEyFoA45wvYkasDQGyGoCh3aF7JQJkOYARYIVF91QzzJ20iDQE0BcNtBX6e2GpbXNot9V6IQ0BPHGcv8dS2+2ofZy0eO8NjzERdKsncMlS2+OoNetLE8V7w2NMhJ4P3mmpveiofZm0eO8NjzEhQb3l/HXRE3E5kzi6KqJIWh2N3BdT0w9Mt9QsRYCqpJEwATwrQsdW4G60D+AoMLfMtURe8drsAkak2OBRc7XUOy58abaZkaLfTDd60iyyLtTgQ6/LjCTXPOhtsty0veOny3ZD0lwBasvUuhH4IinWf8f/NRWCAWBTCRrnRSOk4m/2Svtg3CBw2Nygo52QZptqbfRsYLapbgdumtXVoQSmPYCKRwMIjAYQGA0gMBpAYDSAwGgAgdEAMhDAcGiTFcyQRAD66uLAry4+YxGQdU5JBNCgr68vfWGY7xDMZzuUfDpFmj/hEyZB3slWofTaFgQkGUJXxi9Hf6KvKck2P+ae0BGN1Wfh2wLfIq+nxa75iqIoiqIoiqIoiqIoSlUa+AsKQ+QP7LQ7DwAAAABJRU5ErkJggg==" />
+                                </defs>
+                            </svg>
+
+                            <span class="text-white text-xs">REPORT DANA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS Menu -->
+                <div class="bg-black/40 rounded-xl border border-gray-700/50 p-3">
+                    <div class="flex items-center justify-between cursor-pointer"
+                        onclick="toggleDropdown('settings-menu')">
+                        <div class="flex-1 text-center">
+                            <h4 class="text-sm font-bold text-white">SETTINGS</h4>
+                        </div>
+                        <svg class="w-4 h-4 text-white transform transition-transform" id="settings-arrow"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+
+                    <div class="hidden mt-3 flex flex-col gap-2" id="settings-menu">
+                        <a href="/account.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="24" height="24" fill="url(#pattern0_6_203)" />
+                                <defs>
+                                    <pattern id="pattern0_6_203" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_203" transform="scale(0.0416667)" />
+                                    </pattern>
+                                    <image id="image0_6_203" width="24" height="24"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAi0lEQVR4nO2UywmAMBAFU4AdqF2IWoKxKq/2I7Ef7SHXkUBAQVTMRxQcyCXZvGH3sEL8vAagBWaO6XwFZ+H+EsIxAzKmwDDFFuAiGIAUyAAVQ5BtavNPCpQdjwkfYwhucUeggR6ogMSe2t7pEIJiV7z+Kb0F4oIQHTjhuuy8VoU0DyHCgeZqtD/PsQB6F0zdH5euHgAAAABJRU5ErkJggg==" />
+                                </defs>
+                            </svg>
+
+                            <span href="/account.html" class="text-white text-xs">ACCOUNT</span>
+                        </a>
+                        <a href="/whitelist-ip.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="20" height="19" viewBox="0 0 20 19" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M8 13H13.88C14.15 12.69 14.55 12.5 15 12.5C15.83 12.5 16.5 13.17 16.5 14C16.5 14.83 15.83 15.5 15 15.5C14.56 15.5 14.16 15.31 13.88 15H9.9C9.44 17.28 7.42 19 5 19C2.24 19 0 16.76 0 14C0 11.58 1.72 9.56 4 9.1V11.17C2.84 11.58 2 12.7 2 14C2 15.65 3.35 17 5 17C6.65 17 8 15.65 8 14V13ZM10.5 2C12.15 2 13.5 3.35 13.5 5H15.5C15.5 2.24 13.26 0 10.5 0C7.74 0 5.5 2.24 5.5 5C5.5 6.43 6.1 7.71 7.05 8.62L4.7 12.52C4.02 12.66 3.5 13.27 3.5 14C3.5 14.83 4.17 15.5 5 15.5C5.83 15.5 6.5 14.83 6.5 14C6.5 13.84 6.48 13.69 6.43 13.55L9.81 7.92C8.49 7.61 7.5 6.42 7.5 5C7.5 3.35 8.85 2 10.5 2ZM15 11C14.36 11 13.77 11.2 13.28 11.54L10.23 6.47C9.53 6.35 9 5.74 9 5C9 4.17 9.67 3.5 10.5 3.5C11.33 3.5 12 4.17 12 5C12 5.15 11.98 5.29 11.94 5.43L14.13 9.08C14.41 9.03 14.7 9 15 9C17.76 9 20 11.24 20 14C20 16.76 17.76 19 15 19C13.15 19 11.53 17.99 10.67 16.5H13.34C13.82 16.82 14.39 17 15 17C16.65 17 18 15.65 18 14C18 12.35 16.65 11 15 11Z"
+                                    fill="white" />
+                            </svg>
+
+                            <span href="/whitelist-ip.html" class="text-white text-xs">WHITE LIST IP</span>
+                        </a>
+                        <a href="/login.html"
+                            class="bg-gray-600 p-2 rounded-lg flex items-center gap-2 hover:bg-gray-500 transition-colors duration-200 cursor-pointer">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="24" height="24" fill="url(#pattern0_6_209)" />
+                                <defs>
+                                    <pattern id="pattern0_6_209" patternContentUnits="objectBoundingBox" width="1"
+                                        height="1">
+                                        <use xlink:href="#image0_6_209" transform="scale(0.0416667)" />
+                                    </pattern>
+                                    <image id="image0_6_209" width="24" height="24"
+                                        xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAgElEQVR4nO2VMQ6AIAwA2X2L/xBfweS3TPyUu/zB9QwkbjVSBEOMN3Voe2kJqTGfAxgBjx4P2BRBTvOTLUUQyZg88gsuAeYqKwKcFJcUBBag0xRoBYEV6B8JuGcHpnYFEkVXJPHGIzspLiao/tHUdZ8QeCofHBsSc5oDg3by9jkAXS1I9ZcMEh8AAAAASUVORK5CYII=" />
+                                </defs>
+                            </svg>
+
+                            <span href="/login.html" class="text-white text-xs">LOGOUT</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 xl:ml-0 transition-all duration-300">
+            <!-- Navbar with hamburger menu -->
+            <div class="bg-gray-800 shadow-md px-6 py-4 flex justify-between items-center m-4 rounded-2xl transition-all duration-300 relative z-50" data-aos="fade-down">
+                <button id="sidebarToggle" class="text-white block md:block xl:hidden focus:outline-none hover:text-gray-300 transition-colors duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                
+               <!-- Navigation Buttons -->
+               <div class="flex items-center gap-2 md:gap-4">
+                <a href="/agents.html" class="px-2 md:px-4 py-2 bg-black/40 text-white rounded-xl hover:bg-black/80 hover:scale-105 transition-all duration-200 text-sm md:text-base">AGENTS</a>
+                <a href="/bangking.html" class="px-2 md:px-4 py-2 bg-black/40 text-white rounded-xl hover:bg-black/80 hover:scale-105 transition-all duration-200 text-sm md:text-base flex items-center gap-2">BANKING
+                </a>
+               <!-- Auto Bank Dropdown Container -->
+               <div class="relative">
+                <div class="px-2 md:px-4 py-2 bg-black/40 text-white rounded-xl hover:bg-black/80 hover:scale-105 transition-all duration-200 text-sm md:text-base flex items-center gap-2 cursor-pointer"
+                    >
+                    <a href="/auto-bank.html" class="text-white">AUTO BANK</a>
+                    <svg onclick="toggleAutoBankDropdown(event)" width="16" height="16" md:width="20"
+                            md:height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            xmlns:xlink="http://www.w3.org/1999/xlink">
+                            <rect width="20" height="20" fill="url(#pattern0_18_4319)" />
+                            <defs>
+                                <pattern id="pattern0_18_4319" patternContentUnits="objectBoundingBox" width="1"
+                                    height="1">
+                                    <use xlink:href="#image0_18_4319" transform="scale(0.0416667)" />
+                                </pattern>
+                                <image id="image0_18_4319" width="24" height="24"
+                                    xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAABLElEQVR4nN2UsUoDQRRFl0j8gxRa+BNWWuUPDBpjZ5lvMeoPpFbiZ1hpZe+aGMFCC8tEEKsjT15gWe5OJrNp9MDA8ObuvTBv9mXZvwbYBE6AEZADn75yr/VMk2p+BExZzjNwuIrxBnDJ6lwAjZiAFPMFg5hrqUsn1FC7z7q8yMb7a1kXxyrgRghPga+A0TfQF/VrFTAuq7y+C7wKkzdgzzVlchUwVwEG0AJuC0d3wNbvoQ6YZ2WAmRAOFw3zRzCsqJWZqYAnNA/AjtBvA/cV3zyqAJstVXwA7YJ2H3gP6K9UgA0uIl5M3/chuiqgCUyoz7RywtpUXEPAgTQvhNhUTOUsaO4BDeA8wXwQNa4LQZ3InkyWXksgpGmDy2aLvW3/223Z3mpd0ySZ/xl+AIvO83wEzGbvAAAAAElFTkSuQmCC" />
+                            </defs>
+                        </svg>
+                </div>
+
+                <!-- Dropdown Menu -->
+                <div id="autoBankDropdown" 
+                     class="hidden absolute left-0 mt-2 w-48 bg-gray-800 rounded-xl shadow-lg z-[999]">
+                    <div class="py-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-white hover:bg-gray-700 first:rounded-t-xl">Auto Bank BCA</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-white hover:bg-gray-700">Auto Bank BRI</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-white hover:bg-gray-700 last:rounded-b-xl">Auto Bank BNI</a>
+                    </div>
+                </div>
+            </div>
+            
+            </div>
+
+                <div class="flex items-center">
+                    <div class="px-3 md:px-6 py-2 bg-black text-white rounded-lg hover:bg-black/80 transition-all duration-200">
+                        <span class="block md:hidden">USER1</span>
+                        <span class="hidden md:block">USER1 - 12 DES 13:01:51 2024</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-4 lg:p-8">
+                <!-- Main Container with Glass Background -->
+                <div class="bg-gray-800/50 p-4 md:p-6 rounded-3xl shadow-2xl backdrop-blur-sm border border-gray-700/30" data-aos="fade-up">
+                    <!-- Search and Filter Section -->
+                    <div class="mb-6 flex flex-col md:flex-row gap-4 items-center justify-between" data-aos="fade-down">
+                        <!-- Left side - Dropdown Filters -->
+                        <div class="flex gap-3 w-full md:w-auto">
+                            <!-- ALL Select with dropdown icon -->
+                            <div class="relative">
+                                <select class="w-full md:w-auto px-4 md:px-8 py-2.5 bg-black/40 text-white rounded-xl hover:bg-gray-600 transition-all duration-200 text-sm font-medium appearance-none cursor-pointer pr-12">
+                                    <option value="all">ALL</option>
+                                    <option value="bca">BCA</option>
+                                    <option value="mandiri">MANDIRI</option>
+                                    <option value="bni">BNI</option>
+                                    <option value="bri">BRI</option>
+                                </select>
+                                <!-- Dropdown Icon -->
+                                <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M5 7.5L10 12.5L15 7.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- ACTIVE Select with dropdown icon -->
+                            <div class="relative">
+                                <select class="w-full md:w-auto px-4 md:px-8 py-2.5 bg-black/40 text-white rounded-xl hover:bg-gray-600 transition-all duration-200 text-sm font-medium appearance-none cursor-pointer pr-12">
+                                    <option value="active">ACTIVE</option>
+                                    <option value="inactive">INACTIVE</option>
+                                    <option value="all">ALL</option>
+                                </select>
+                                <!-- Dropdown Icon -->
+                                <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M5 7.5L10 12.5L15 7.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right side - Search -->
+                        <div class="flex gap-3 w-full md:w-[60%]">
+                            <div class="relative w-full">
+                                <input type="text" 
+                                       placeholder="Search by name/number..." 
+                                       class="w-full px-4 py-2.5 bg-gray-700 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-sm border border-gray-600 placeholder-gray-400">
+                                <button class="absolute right-2 top-1/2 -translate-y-1/2 px-4 md:px-6 py-1.5 bg-black/40 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 text-sm font-medium">
+                                    Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+<!-- Table Container with Background -->
+<div class="bg-black/40 rounded-2xl p-4">
+    <div class="overflow-x-auto -mx-4 sm:mx-0">
+        <div class="inline-block min-w-full align-middle">
+            <div class="overflow-hidden">
+                <table class="min-w-full divide-y-2 divide-gray-700 border-separate border-spacing-y-2">
+                    <!-- Table Header -->
+                    <thead>
+                        <tr class="bg-gray-700 text-white">
+                            <th class="px-4 py-3 text-left rounded-l-xl">No</th>
+                            <th class="hidden sm:table-cell px-4 py-3 text-left">Web</th>
+                            <th class="hidden md:table-cell px-4 py-3 text-left">Name/Dana No</th>
+                            <th class="hidden lg:table-cell px-4 py-3 text-left">Status</th>
+                            <th class="hidden lg:table-cell px-4 py-3 text-left">Limit In</th>
+                            <th class="hidden xl:table-cell px-4 py-3 text-left">Limit Out</th>
+                            <th class="hidden xl:table-cell px-4 py-3 text-left">Balance</th>
+                            <th class="px-4 py-3 text-center rounded-r-xl">Action</th>
+                        </tr>
+                    </thead>
+
+<!-- Table Body -->
+<tbody class="text-white">
+    <!-- Row 1 -->
+    <tr class="bg-gray-800">
+        <td class="px-4 py-3 rounded-l-xl">
+            <!-- Mobile View Info -->
+            <div class="flex flex-col sm:hidden mb-2">
+                <span class="font-bold">1</span>
+                <span class="text-sm text-gray-400">DANA88</span>
+                <span class="text-sm text-gray-400">RUBAHILANG - 123456789123</span>
+                <span class="text-xs text-emerald-400 mt-1">Active</span>
+                <span class="text-sm text-gray-400">Balance: 1,000,000</span>
+            </div>
+            <!-- Desktop View Number -->
+            <span class="hidden sm:block">1</span>
+        </td>
+        <td class="hidden sm:table-cell px-4 py-3">DANA88</td>
+        <td class="hidden md:table-cell px-4 py-3">
+            <div class="text-sm font-medium">RUBAHILANG</div>
+            <div class="text-xs text-emerald-400">123456789123</div>
+        </td>
+        <td class="hidden lg:table-cell px-4 py-3">
+            <span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-emerald-500/20 text-emerald-400">
+                Active
+            </span>
+        </td>
+        <td class="hidden lg:table-cell px-4 py-3">5,000,000</td>
+        <td class="hidden xl:table-cell px-4 py-3">10,000,000</td>
+        <td class="hidden xl:table-cell px-4 py-3">
+            <span class="text-emerald-400">1,000,000</span>
+        </td>
+        <td class="px-4 py-3 text-center rounded-r-xl">
+            <div class="flex justify-center gap-1 sm:gap-2">
+                <button onclick="toggleStatus(this.closest('tr'))" 
+                        class="px-2 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors duration-200">
+                    Run
+                </button>
+                <button class="px-2 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium bg-green-500 text-white rounded-lg transition-colors duration-200">
+                    Cookies
+                </button>
+            </div>
+        </td>
+    </tr>
+
+    <!-- Row 2 -->
+    <tr class="bg-gray-800/80">
+        <td class="px-4 py-3 rounded-l-xl">
+            <div class="flex flex-col sm:hidden mb-2">
+                <span class="font-bold">2</span>
+                <span class="text-sm text-gray-400">DANA99</span>
+                <span class="text-sm text-gray-400">FOXYPAY - 987654321098</span>
+                <span class="text-xs text-red-400 mt-1">Inactive</span>
+                <span class="text-sm text-gray-400">Balance: 750,000</span>
+            </div>
+            <span class="hidden sm:block">2</span>
+        </td>
+        <td class="hidden sm:table-cell px-4 py-3">DANA99</td>
+        <td class="hidden md:table-cell px-4 py-3">
+            <div class="text-sm font-medium">FOXYPAY</div>
+            <div class="text-xs text-emerald-400">987654321098</div>
+        </td>
+        <td class="hidden lg:table-cell px-4 py-3">
+            <span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-red-500/20 text-red-400">
+                Inactive
+            </span>
+        </td>
+        <td class="hidden lg:table-cell px-4 py-3">3,000,000</td>
+        <td class="hidden xl:table-cell px-4 py-3">8,000,000</td>
+        <td class="hidden xl:table-cell px-4 py-3">
+            <span class="text-emerald-400">750,000</span>
+        </td>
+        <td class="px-4 py-3 text-center rounded-r-xl">
+            <div class="flex justify-center gap-1 sm:gap-2">
+                <button onclick="toggleStatus(this.closest('tr'))" 
+                        class="px-2 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors duration-200">
+                    Stop
+                </button>
+                <button class="px-2 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium bg-red-500 text-white rounded-lg transition-colors duration-200">
+                    Cookies
+                </button>
+            </div>
+        </td>
+    </tr>
+
+    <!-- Row 3 -->
+    <tr class="bg-gray-800">
+        <td class="px-4 py-3 rounded-l-xl">
+            <div class="flex flex-col sm:hidden mb-2">
+                <span class="font-bold">3</span>
+                <span class="text-sm text-gray-400">DANA77</span>
+                <span class="text-sm text-gray-400">QUICKPAY - 456789123456</span>
+                <span class="text-xs text-emerald-400 mt-1">Active</span>
+                <span class="text-sm text-gray-400">Balance: 1,500,000</span>
+            </div>
+            <span class="hidden sm:block">3</span>
+        </td>
+        <td class="hidden sm:table-cell px-4 py-3">DANA77</td>
+        <td class="hidden md:table-cell px-4 py-3">
+            <div class="text-sm font-medium">QUICKPAY</div>
+            <div class="text-xs text-emerald-400">456789123456</div>
+        </td>
+        <td class="hidden lg:table-cell px-4 py-3">
+            <span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-emerald-500/20 text-emerald-400">
+                Active
+            </span>
+        </td>
+        <td class="hidden lg:table-cell px-4 py-3">7,000,000</td>
+        <td class="hidden xl:table-cell px-4 py-3">15,000,000</td>
+        <td class="hidden xl:table-cell px-4 py-3">
+            <span class="text-emerald-400">1,500,000</span>
+        </td>
+        <td class="px-4 py-3 text-center rounded-r-xl">
+            <div class="flex justify-center gap-1 sm:gap-2">
+                <button onclick="toggleStatus(this.closest('tr'))" 
+                        class="px-2 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors duration-200">
+                    Run
+                </button>
+                <button class="px-2 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium bg-orange-500 text-white rounded-lg transition-colors duration-200">
+                    Cookies
+                </button>
+            </div>
+        </td>
+    </tr>
+
+    <!-- Row 4 -->
+    <tr class="bg-gray-800/80">
+        <td class="px-4 py-3 rounded-l-xl">
+            <div class="flex flex-col sm:hidden mb-2">
+                <span class="font-bold">4</span>
+                <span class="text-sm text-gray-400">DANA66</span>
+                <span class="text-sm text-gray-400">FASTPAY - 789123456789</span>
+                <span class="text-xs text-red-400 mt-1">Inactive</span>
+                <span class="text-sm text-gray-400">Balance: 850,000</span>
+            </div>
+            <span class="hidden sm:block">4</span>
+        </td>
+        <td class="hidden sm:table-cell px-4 py-3">DANA66</td>
+        <td class="hidden md:table-cell px-4 py-3">
+            <div class="text-sm font-medium">FASTPAY</div>
+            <div class="text-xs text-emerald-400">789123456789</div>
+        </td>
+        <td class="hidden lg:table-cell px-4 py-3">
+            <span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-red-500/20 text-red-400">
+                Inactive
+            </span>
+        </td>
+        <td class="hidden lg:table-cell px-4 py-3">4,000,000</td>
+        <td class="hidden xl:table-cell px-4 py-3">12,000,000</td>
+        <td class="hidden xl:table-cell px-4 py-3">
+            <span class="text-emerald-400">850,000</span>
+        </td>
+        <td class="px-4 py-3 text-center rounded-r-xl">
+            <div class="flex justify-center gap-1 sm:gap-2">
+                <button onclick="toggleStatus(this.closest('tr'))" 
+                        class="px-2 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors duration-200">
+                    Stop
+                </button>
+                <button class="px-2 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium bg-green-500 text-white rounded-lg transition-colors duration-200">
+                    Cookies
+                </button>
+            </div>
+        </td>
+    </tr>
+</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // Sidebar Toggle Function
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        let isSidebarOpen = false;
+
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            if (isSidebarOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                sidebarOverlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+
+        sidebarToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSidebar();
+        });
+
+        // Close sidebar when clicking overlay
+        sidebarOverlay.addEventListener('click', () => {
+            toggleSidebar();
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1300 && isSidebarOpen) {
+                toggleSidebar();
+            }
+        });
+    function toggleDropdown(menuId) {
+        // Toggle menu visibility
+        const menu = document.getElementById(menuId);
+        menu.classList.toggle('hidden');
+        
+        // Rotate arrow
+        const arrow = document.getElementById(menuId.split('-')[0] + '-arrow');
+        if (menu.classList.contains('hidden')) {
+            arrow.style.transform = 'rotate(0deg)';
+        } else {
+            arrow.style.transform = 'rotate(180deg)';
+        }
+    }
+
+    // Optional: Close other dropdowns when opening a new one
+    document.querySelectorAll('[id$="-menu"]').forEach(menu => {
+        menu.classList.add('hidden');
+    });
+    </script>
+    <!-- Tambahkan script ini di bagian bawah sebelum </body> -->
+    <script>
+        // Fungsi untuk toggle status dan tombol
+        function toggleStatus(row) {
+            const statusSpan = row.querySelector('td:nth-child(4) span');
+            const actionButton = row.querySelector('td:last-child button:first-child');
+            
+            if (statusSpan.textContent.trim() === 'Active') {
+                // Change to Inactive
+                statusSpan.classList.remove('bg-emerald-500/20', 'text-emerald-400');
+                statusSpan.classList.add('bg-red-500/20', 'text-red-400');
+                statusSpan.textContent = 'Inactive';
+                
+                // Change button to Stop
+                actionButton.classList.remove('bg-emerald-500', 'hover:bg-emerald-600');
+                actionButton.classList.add('bg-red-500', 'hover:bg-red-600');
+                actionButton.textContent = 'Stop';
+            } else {
+                // Change to Active
+                statusSpan.classList.remove('bg-red-500/20', 'text-red-400');
+                statusSpan.classList.add('bg-emerald-500/20', 'text-emerald-400');
+                statusSpan.textContent = 'Active';
+                
+                // Change button to Run
+                actionButton.classList.remove('bg-red-500', 'hover:bg-red-600');
+                actionButton.classList.add('bg-emerald-500', 'hover:bg-emerald-600');
+                actionButton.textContent = 'Run';
+            }
+        }
+        function toggleAutoBankDropdown(event) {
+            event.stopPropagation(); // Prevent event bubbling
+            const dropdown = document.getElementById('autoBankDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+    
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            // Close Auto Bank dropdown
+            const autoBankDropdown = document.getElementById('autoBankDropdown');
+            const autoBankTrigger = document.querySelector('[onclick="toggleAutoBankDropdown(event)"]');
+            
+            if (!autoBankTrigger.contains(event.target)) {
+                autoBankDropdown.classList.add('hidden');
+            }
+    
+            // Close sidebar menu dropdowns
+            const menuDropdowns = document.querySelectorAll('[id$="-menu"]');
+            menuDropdowns.forEach(dropdown => {
+                const menuId = dropdown.id;
+                const trigger = document.querySelector(`[onclick="toggleDropdown('${menuId}')"]`);
+                
+                if (!trigger.contains(event.target) && !dropdown.contains(event.target)) {
+                    dropdown.classList.add('hidden');
+                    const arrow = document.getElementById(menuId.split('-')[0] + '-arrow');
+                    if (arrow) {
+                        arrow.style.transform = 'rotate(0deg)';
+                    }
+                }
+            });
+        });
+    </script>
+
+    <!-- Tambahkan modal di akhir body sebelum script -->
+    <!-- Cookies Modal -->
+    <div id="cookiesModal" class="fixed inset-0 bg-black/80 z-50 hidden">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <!-- Modal Content -->
+            <div class="bg-[#1A1A1A] rounded-[30px] shadow-lg shadow-white w-full max-w-2xl shadow-[0_0_40px_rgba(0,0,0,0.3)] relative" data-aos="zoom-in">
+                <!-- Modal Body -->
+                <div class="p-12">
+                    <!-- Input Area -->
+                    <div class="bg-[#1A1A1A] border border-red-500/30 border-dashed rounded-[20px] p-8 min-h-[250px] flex items-center justify-center relative">
+                        <!-- Glow Effect -->
+                        <div class="absolute inset-0 rounded-[20px] shadow-[inset_0_0_30px_rgba(255,0,0,0.1)]"></div>
+                        
+                        <!-- Text Input -->
+                        <textarea 
+                            class="w-full h-full bg-transparent text-white text-lg p-4 focus:outline-none resize-none placeholder-gray-400 relative z-10"
+                            placeholder="INSERT COOKIES / TOKEN HERE"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="p-6 flex justify-center gap-6">
+                    <button onclick="toggleCookiesModal(false)" 
+                            class="w-[180px] py-3 bg-[#1A1A1A] hover:bg-gray-800 text-white text-lg font-medium rounded-2xl transition-colors duration-200 border border-gray-800 shadow-[0_0_20px_rgba(0,0,0,0.3)]">
+                        CANCEL
+                    </button>
+                    <button class="w-[180px] py-3 bg-[#1A1A1A] hover:bg-gray-800 text-white text-lg font-medium rounded-2xl transition-colors duration-200 border border-gray-800 shadow-[0_0_20px_rgba(0,0,0,0.3)]">
+                        SAVE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tambahkan script untuk mengontrol modal -->
+    <script>
+        // Fungsi untuk toggle modal cookies
+        function toggleCookiesModal(show = true) {
+            const modal = document.getElementById('cookiesModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Update event listener untuk tombol cookies
+        document.querySelectorAll('button').forEach(button => {
+            if (button.textContent.trim() === 'Cookies') {
+                button.addEventListener('click', () => toggleCookiesModal(true));
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('cookiesModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                toggleCookiesModal(false);
+            }
+        });
+    </script>
+</body>
+</html>
